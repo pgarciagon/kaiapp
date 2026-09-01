@@ -8,9 +8,12 @@ const path = require("path");
 
 const root = path.join(__dirname, "..", "..");
 
-test("macOS package configuration ships updater-compatible arm64 and x64 artifacts", () => {
+test("macOS package configuration ships updater-compatible Apple Silicon artifacts", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
-  assert.match(pkg.scripts["dist:mac"], /--mac\s+--x64\s+--arm64\s+--publish never/);
+  assert.match(pkg.scripts["dist:mac"], /--mac\s+--arm64\s+--publish never/);
+  assert.doesNotMatch(pkg.scripts["dist:mac"], /--x64/);
+  assert.strictEqual(pkg.build.appId, "io.github.pgarciagon.koinosai.macos");
+  assert.strictEqual(pkg.build.publish[0].owner, "pgarciagon");
   assert.deepStrictEqual(pkg.build.mac.target, ["dmg", "zip"]);
   assert.strictEqual(pkg.build.mac.minimumSystemVersion, "12.0");
   assert.strictEqual(pkg.build.mac.hardenedRuntime, true);
@@ -53,14 +56,15 @@ test("engine shared-library path is platform-specific", () => {
   assert.strictEqual(win.DYLD_LIBRARY_PATH, undefined);
 });
 
-test("macOS CI cross-builds both architectures without implicit publication", () => {
+test("macOS CI builds Apple Silicon without implicit publication", () => {
   const workflow = fs.readFileSync(path.join(root, ".github", "workflows", "ci.yml"), "utf8");
   assert.match(workflow, /build-macos:/);
   assert.match(workflow, /runs-on:\s+macos-latest/);
   assert.match(workflow, /Install Chromium for macOS browser tests/);
   assert.match(workflow, /playwright-core"\)\.chromium\.executablePath\(\)/);
   assert.match(workflow, /KAI_TEST_CHROMIUM=\$chromium/);
-  assert.match(workflow, /--mac --x64 --arm64 --publish never/);
+  assert.match(workflow, /--mac --arm64 --publish never/);
+  assert.doesNotMatch(workflow, /--mac --x64/);
   assert.match(workflow, /latest-mac\.yml/);
   assert.match(workflow, /MAC_RELEASE_READY == 'true'/);
   assert.match(workflow, /xcrun stapler validate "\$app"/);

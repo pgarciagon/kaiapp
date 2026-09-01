@@ -1,5 +1,21 @@
 # Koinos AI Core (kaiapp)
 
+> [!IMPORTANT]
+> This branch is the **community-maintained Apple Silicon edition** published
+> from [`pgarciagon/kaiapp`](https://github.com/pgarciagon/kaiapp). It preserves
+> the work and authorship of
+> [`therexdev/kaiapp`](https://github.com/therexdev/kaiapp), but its macOS
+> binaries are not official `therexdev` releases. Maintained releases from this
+> branch are signed by **PABLO GARCIA GONZALEZ (Team ID W44ZWJHNYW)** and
+> notarized by Apple. The fork will maintain ARM64 packages for M1 and newer Macs
+> until upstream adopts and signs the macOS release path with its own Developer
+> ID.
+
+The community update feed intentionally stays on `pgarciagon/kaiapp`. A future
+official edition signed by another Apple Developer team may require a manual
+installation rather than a silent cross-signer update. Source changes remain
+organized for upstream review; signing credentials are never transferred.
+
 The desktop application for **Koinos AI** — local-first AI (chat + self-hosted
 OpenAI-compatible API on your own hardware) with optional provider earning on the
 decentralized compute network, settled in KAI on Koinos.
@@ -39,7 +55,7 @@ npm run core      # headless: Core + UI on http://127.0.0.1:41100
 npm start         # desktop shell (requires `npm install` for electron)
 ```
 
-Build macOS packages for Apple Silicon and Intel without signing or publishing:
+Build an Apple Silicon package locally without signing or publishing:
 
 ```bash
 npm ci
@@ -50,7 +66,9 @@ CSC_IDENTITY_AUTO_DISCOVERY=false npm run dist:mac
 This produces updater-compatible DMG and ZIP artifacts. See
 [`docs/MACOS_BUILD.md`](docs/MACOS_BUILD.md) for supported versions, runtime
 behavior, signing/notarization secrets, CI publication gates, and the remaining
-physical Intel validation requirement.
+release checks. The temporary ownership, versioning, and upstream handoff rules
+are in
+[`docs/MACOS_COMMUNITY_MAINTENANCE.md`](docs/MACOS_COMMUNITY_MAINTENANCE.md).
 
 First run on a networked machine: `node core/scripts/pin-model.js smollm2-135m-instruct-q8_0@1 --write`
 to pin the dev model's hash (downloads refuse to run unverified — the catalog hash is the

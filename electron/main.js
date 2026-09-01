@@ -284,8 +284,12 @@ async function start() {
    * tells them what is in it. Anchored per release so they land on the entry
    * for the build they are actually installing, not the top of a list.
    */
+  // This Apple Silicon edition is maintained and signed from the community
+  // fork until upstream adopts the macOS release path. Keep its update notes
+  // on the same repository as its update feed so users never mistake a fork
+  // build for an official therexdev artifact.
   const notesUrl = (version) =>
-    `https://koinosai.com/updates${version ? `#v${encodeURIComponent(String(version))}` : ""}`;
+    `https://github.com/pgarciagon/kaiapp/releases${version ? `/tag/v${encodeURIComponent(String(version))}` : ""}`;
 
   // Auto-update (§34; M1 ships the stable channel only): download in the
   // background, then ask — one dialog when the update is ready to apply,

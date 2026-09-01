@@ -19,12 +19,12 @@ test("the notes link is built in exactly one place", () => {
   // Two dialogs and a warning share it. Three hand-written URLs is three
   // chances for one of them to rot into a 404 nobody notices.
   assert.match(MAIN, /const notesUrl = \(version\) =>/);
-  const literals = MAIN.match(/koinosai\.com\/updates/g) || [];
+  const literals = MAIN.match(/github\.com\/pgarciagon\/kaiapp\/releases/g) || [];
   assert.equal(literals.length, 1, `expected one literal URL in main.js, found ${literals.length}`);
 });
 
 test("the link is anchored to the version being offered", () => {
-  assert.match(MAIN, /#v\$\{encodeURIComponent\(String\(version\)\)\}/);
+  assert.match(MAIN, /\/tag\/v\$\{encodeURIComponent\(String\(version\)\)\}/);
   // The packaged updater knows the exact version it downloaded — use it.
   assert.match(MAIN, /shell\.openExternal\(notesUrl\(info\.version\)\)/);
 });
@@ -60,7 +60,7 @@ test("cancelId points at Later, not at the notes button", () => {
 });
 
 test("the Settings row links to the notes for the running version", () => {
-  assert.match(APP, /koinosai\.com\/updates\$\{semver \? `#v\$\{semver\}` : ""\}/);
+  assert.match(APP, /github\.com\/pgarciagon\/kaiapp\/releases\$\{releaseVersion \? `\/tag\/v\$\{releaseVersion\}` : ""\}/);
   assert.match(APP, /target="_blank"/);
   // Every branch of the status row goes through say(), so none of them can
   // quietly drop the link by using textContent again.

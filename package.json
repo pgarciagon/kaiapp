@@ -1,14 +1,14 @@
 {
   "name": "koinos-ai",
   "productName": "Koinos AI",
-  "version": "0.52.0",
+  "version": "0.52.0-macos.2",
   "private": true,
   "description": "Koinos AI Core \u2014 local-first AI with a self-hosted OpenAI-compatible API",
   "license": "MIT",
   "author": "therexdev",
   "repository": {
     "type": "git",
-    "url": "https://github.com/therexdev/kaiapp.git"
+    "url": "https://github.com/pgarciagon/kaiapp.git"
   },
   "workspaces": [
     "core"
@@ -19,7 +19,7 @@
     "test": "node --test --test-concurrency=2 \"core/test/*.test.js\"",
     "start": "electron .",
     "dist": "electron-builder",
-    "dist:mac": "electron-builder --mac --x64 --arm64 --publish never",
+    "dist:mac": "electron-builder --mac --arm64 --publish never",
     "version:set": "node core/scripts/set-version.js"
   },
   "bin": {
@@ -32,7 +32,7 @@
   },
   "main": "electron/main.js",
   "build": {
-    "appId": "io.koinosai.desktop",
+    "appId": "io.github.pgarciagon.koinosai.macos",
     "productName": "Koinos AI",
     "directories": {
       "output": "dist"
@@ -100,7 +100,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "therexdev",
+        "owner": "pgarciagon",
         "repo": "kaiapp",
         "releaseType": "release"
       }

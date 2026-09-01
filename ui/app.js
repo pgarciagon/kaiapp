@@ -470,14 +470,15 @@ async function renderUpdateStatus({ fetchRemote = false } = {}) {
   const version = $("app-version")?.textContent || "";
   /*
    * "What changed?" is the question every update prompt raises and none of
-   * them used to answer. The release notes live on the website, anchored per
-   * version, so this links straight to the entry for the build that is
-   * actually running. target=_blank goes to the system browser — the shell's
-   * window-open handler sends every http(s) link there.
+   * them used to answer. Community macOS releases live in the fork that signs
+   * and serves their update feed. Include the complete prerelease suffix so a
+   * macOS maintenance build never lands on an unrelated upstream version.
+   * target=_blank goes to the system browser — the shell's window-open handler
+   * sends every http(s) link there.
    */
-  const semver = (/(\d+\.\d+\.\d+)/.exec(version) || [])[1] || "";
+  const releaseVersion = (/v([0-9A-Za-z.-]+)/.exec(version) || [])[1] || "";
   const notes =
-    ` <a href="https://koinosai.com/updates${semver ? `#v${semver}` : ""}" target="_blank" rel="noreferrer">What's new</a>`;
+    ` <a href="https://github.com/pgarciagon/kaiapp/releases${releaseVersion ? `/tag/v${releaseVersion}` : ""}" target="_blank" rel="noreferrer">What's new</a>`;
   const say = (text) => { host.innerHTML = esc(text) + notes; };
 
   if (s.kind === "packaged") {
