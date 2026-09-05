@@ -2,8 +2,8 @@
 
 ## Status
 
-`pgarciagon/kaiapp` maintains an Apple Silicon distribution while the upstream
-maintainer reviews or prepares an official macOS release. This is a packaging
+`pgarciagon/kaiapp` maintains a signed Apple Silicon distribution alongside the
+upstream macOS Alpha builds. This is a packaging
 and release channel, not a transfer of the Koinos AI project or its authorship.
 
 - Upstream: [`therexdev/kaiapp`](https://github.com/therexdev/kaiapp)
@@ -14,6 +14,12 @@ and release channel, not a transfer of the Koinos AI project or its authorship.
 - Update and release-note source: the community fork's GitHub releases
 
 ## Version policy
+
+The current source version is `0.54.1-macos.1`, based on upstream commit
+`50de762` from `claude/koinos-ai-takeover-co25fw` (upstream version `0.54.1`).
+Upstream merged the macOS contribution in PR #3. Its `v0.54.1` tag still points
+to the older `595610e` commit, so this sync follows the active source branch.
+This source update does not itself publish or validate new signed installers.
 
 Community releases use the upstream baseline followed by a macOS maintenance
 suffix, for example `0.52.0-macos.2`. Never reuse an upstream tag or attach

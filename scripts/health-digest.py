@@ -70,7 +70,10 @@ if op_status is None:
 else:
     check(op_status != 200, "privileged routes refuse an unauthenticated caller", f"HTTP {op_status}")
     warn(op_status != 503, "an operator secret is configured on the box",
-         "HTTP 503 — routes are closed but KAI_OPERATOR_SECRET is unset")
+         f"HTTP {op_status} — the secret is set and this call did not have it"
+         if op_status != 503 else
+         "HTTP 503 — the routes fail closed, but KAI_OPERATOR_SECRET is unset "
+         "so the operator's own tooling cannot reach them either")
     print(f"STATE operator_routes_unauthed=HTTP {op_status}")
 
 _, _, s = get("/scheduler/network/status")
@@ -116,6 +119,15 @@ elif enforced:
 else:
     warn(unsigned == 0, "every worker proves the address it is paid as",
          f"{unsigned} of {s.get('workersOnline')} still unsigned — shadow mode, arm KAI_WORKER_PROOF_ENFORCE once this is 0")
+# WHICH nodes, not just how many. The count decides when to arm enforcement;
+# the addresses decide who to go and ask to update, and that is the action the
+# warn exists to prompt. Derived from the same rule the counter uses, and if
+# the two disagree that is itself worth seeing rather than papering over.
+named = [w["address"] for w in ws if (w.get("proof") or "unsigned") != "signed"]
+if unsigned:
+    print("STATE worker_proof_unsigned=%s%s" % (
+        " ".join(named) or "NAMES UNAVAILABLE (no per-worker proof field)",
+        "" if len(named) == unsigned else f"  [!] roster names {len(named)}, counter says {unsigned}"))
 print(f"STATE worker_proof enforced={enforced} unsigned={unsigned}")
 print("STATE instance=%s epoch_jobs=%s" % (s.get("instance"), [w.get("jobsThisEpoch") for w in ws]))
 print("STATE perf_jobs=%s" % [(w.get("perf") or {}).get("jobs") for w in ws])
@@ -179,6 +191,54 @@ try:
     check(ps == 200 and "updates.js" in page, "/updates serves the page", f"HTTP {ps}")
 except Exception as e:
     check(False, "updates page reachable", str(e))
+
+"""
+The alpha page's download offer, checked against what the release actually
+holds.
+
+v0.54.0 is why this exists. The macOS job built the disk images, validated
+both Mach-O architectures, and then skipped the upload step because its
+condition was written for a tag-based release flow this repo does not use.
+Every job went green. Windows and Linux landed on the release. Mac testers
+had a page announcing macOS support and nothing to download, and the only
+thing that would have caught it was somebody looking.
+
+So the assertion is not "does the page say Mac" or "does the release have a
+dmg" — it is BOTH, together. A page offering a download the release cannot
+supply is the failure, and either half alone looks fine.
+"""
+try:
+    ts, _, tp = get("/testers", raw=True)
+    check(ts == 200, "/testers serves the page", f"HTTP {ts}")
+    offers_mac = ".dmg" in tp
+    check("releases/latest" in tp, "/testers points at the latest release")
+
+    with urllib.request.urlopen(urllib.request.Request(
+        "https://api.github.com/repos/therexdev/kaiapp/releases/latest",
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "koinos-netcheck"},
+    ), timeout=20) as r:
+        rel = json.loads(r.read().decode())
+    names = [a.get("name", "") for a in rel.get("assets", [])]
+    kinds = {ext: sorted(n for n in names if n.endswith(ext)) for ext in (".dmg", ".exe", ".AppImage")}
+    print(f"STATE release={rel.get('tag_name')} assets={len(names)} "
+          f"dmg={len(kinds['.dmg'])} exe={len(kinds['.exe'])} AppImage={len(kinds['.AppImage'])}")
+
+    # Every platform the page offers must be downloadable from that release.
+    for ext, label in ((".exe", "Windows"), (".AppImage", "Linux"), (".dmg", "macOS")):
+        if ext == ".dmg" and not offers_mac:
+            continue
+        check(len(kinds[ext]) > 0, f"{label} download exists on {rel.get('tag_name')}",
+              ", ".join(kinds[ext]) if kinds[ext]
+              else f"/testers offers {ext} and the release has none — the build skipped its upload")
+    check(offers_mac, "/testers offers the macOS build",
+          "shipped since v0.54.1" if offers_mac
+          else "the Mac download vanished from the alpha page")
+    # Both architectures, or half the Mac testers are stuck.
+    if offers_mac:
+        check(any("arm64" in n for n in kinds[".dmg"]) and any("x64" in n for n in kinds[".dmg"]),
+              "both Mac architectures published", ", ".join(kinds[".dmg"]))
+except Exception as e:
+    check(False, "testers page and its downloads", str(e))
 
 # Which sign-in doors are actually open in production. Reported as STATE, not
 # as an assertion: "Google is off" is a configuration CHOICE, not a fault, and
