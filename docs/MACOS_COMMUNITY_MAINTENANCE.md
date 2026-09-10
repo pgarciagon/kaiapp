@@ -15,8 +15,10 @@ and release channel, not a transfer of the Koinos AI project or its authorship.
 
 ## Version policy
 
-The current source version is `0.54.1-macos.1`, based on upstream commit
-`50de762` from `claude/koinos-ai-takeover-co25fw` (upstream version `0.54.1`).
+The current source version is `0.54.1-macos.1`, synchronized through upstream
+commit `17e474c` from `claude/koinos-ai-takeover-co25fw` on September 10, 2026
+(upstream version `0.54.1`). This sync adds CI, checksum, and network-probe
+maintenance; application runtime code and package versions are unchanged.
 Upstream merged the macOS contribution in PR #3. Its `v0.54.1` tag still points
 to the older `595610e` commit, so this sync follows the active source branch.
 This source update does not itself publish or validate new signed installers.
